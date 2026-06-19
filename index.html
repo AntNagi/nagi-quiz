@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>你是哪种凪粉？ · Nagi 性格小测</title>
+<meta name="description" content="5道题，测出你是哪种凪诚士郎粉丝。蓝色监狱同人小测。" />
+<style>
+  :root{
+    --blue:#0b1f4d;        /* Nagi 深蓝 */
+    --blue2:#1e4fd6;       /* 亮蓝 */
+    --ink:#0b1224;
+    --paper:#f4f7ff;
+    --card:#ffffff;
+    --muted:#6b7895;
+    --line:#dfe6f7;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 50% -200px, #dbe6ff 0%, transparent 60%),
+      var(--paper);
+    color:var(--ink);
+    min-height:100dvh;
+    display:flex;align-items:center;justify-content:center;
+    padding:20px;
+  }
+  .app{width:100%;max-width:440px}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:26px 22px 24px;
+    box-shadow:0 18px 50px rgba(11,31,77,.12);
+  }
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12px;font-weight:700;letter-spacing:.06em;
+    color:var(--blue2);background:#eaf0ff;border:1px solid var(--line);
+    padding:5px 11px;border-radius:999px;text-transform:uppercase;
+  }
+  h1{font-size:24px;line-height:1.3;margin:14px 0 8px;color:var(--blue)}
+  .sub{color:var(--muted);font-size:14px;line-height:1.6}
+  .progress{height:7px;background:#e9eefb;border-radius:99px;margin:18px 0 4px;overflow:hidden}
+  .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue2),#5b86ff);border-radius:99px;transition:width .35s ease}
+  .pcount{font-size:12px;color:var(--muted);margin-bottom:18px;text-align:right}
+  .q{font-size:19px;font-weight:700;line-height:1.45;margin:6px 0 18px;color:var(--ink)}
+  .opts{display:flex;flex-direction:column;gap:11px}
+  .opt{
+    text-align:left;font-size:15px;line-height:1.5;
+    background:#fbfcff;border:1.5px solid var(--line);
+    color:var(--ink);padding:14px 15px;border-radius:14px;cursor:pointer;
+    transition:transform .08s ease, border-color .15s, background .15s;
+  }
+  .opt:hover{border-color:#b8c8ff;background:#f3f7ff}
+  .opt:active{transform:scale(.985)}
+  .btn{
+    width:100%;margin-top:18px;border:none;cursor:pointer;
+    background:linear-gradient(90deg,var(--blue),var(--blue2));
+    color:#fff;font-size:16px;font-weight:700;padding:15px;border-radius:14px;
+    transition:opacity .15s, transform .08s;
+  }
+  .btn:active{transform:scale(.99)}
+  .btn.ghost{background:#eef2fd;color:var(--blue);}
+  .row{display:flex;gap:10px}
+  .emoji{font-size:54px;line-height:1;margin:4px 0 10px}
+  .rtitle{font-size:26px;color:var(--blue);margin:2px 0 10px;font-weight:800}
+  .rdesc{font-size:15px;line-height:1.7;color:#33405e}
+  .tagline{margin:16px 0;padding:13px 14px;background:#eef3ff;border-radius:12px;border:1px solid var(--line);font-size:14px;color:var(--blue);line-height:1.6}
+  .foot{margin-top:18px;text-align:center;font-size:12px;color:var(--muted)}
+  .hidden{display:none}
+  .fade{animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="card">
+
+    <!-- 开始页 -->
+    <section id="intro" class="fade">
+      <span class="badge">⚽ BLUE LOCK · 同人小测</span>
+      <h1>你是哪种凪粉？</h1>
+      <p class="sub">凪诚士郎，那个「省力天才」。<br/>5 道题，测出你和他的灵魂相性属于哪一类。</p>
+      <button class="btn" onclick="start()">开始测试 →</button>
+      <p class="foot">纯属娱乐 · 同人非官方</p>
+    </section>
+
+    <!-- 答题页 -->
+    <section id="quiz" class="hidden">
+      <div class="progress"><i id="bar"></i></div>
+      <div class="pcount" id="pcount"></div>
+      <div class="q" id="qtext"></div>
+      <div class="opts" id="opts"></div>
+    </section>
+
+    <!-- 结果页 -->
+    <section id="result" class="hidden fade">
+      <div class="emoji" id="remoji"></div>
+      <div class="rtitle" id="rtitle"></div>
+      <div class="rdesc" id="rdesc"></div>
+      <div class="tagline" id="rtag"></div>
+      <div class="row">
+        <button class="btn ghost" onclick="restart()">重测一次</button>
+        <button class="btn" onclick="share()">复制结果</button>
+      </div>
+      <p class="foot">截图分享给同担吧 💙</p>
+    </section>
+
+  </div>
+</div>
+
+<script>
+/* ===== 题库（换皮只改这里）=====
+   每个选项给 4 种结果加权：tian(天才本命) / mu(慈母粉) / xue(学术老婆) / nao(脑洞同人厨) */
+const QUESTIONS = [
+  {
+    q:"凪说「足球好麻烦」时，你的第一反应是？",
+    opts:[
+      {t:"太对了，可爱死了，这才是我家天才", k:"tian"},
+      {t:"麻烦也要好好吃饭睡觉哦（操心脸）", k:"mu"},
+      {t:"他的『省力哲学』其实是天赋的另一种表达", k:"xue"},
+      {t:"脑子里已经开始写他被迫营业的小剧场了", k:"nao"},
+    ]
+  },
+  {
+    q:"如果能给凪送一样东西，你会送？",
+    opts:[
+      {t:"什么都行，他喜欢就好（盲目宠溺）", k:"tian"},
+      {t:"一桌热乎饭，再塞床被子", k:"mu"},
+      {t:"一份他历次比赛的数据复盘", k:"xue"},
+      {t:"一个写满 if 的平行世界设定集", k:"nao"},
+    ]
+  },
+  {
+    q:"刷到凪的同人图，你一般会？",
+    opts:[
+      {t:"原图收藏设壁纸，一天看八遍", k:"tian"},
+      {t:"夸完画师还想给凪盖小被子", k:"mu"},
+      {t:"分析构图里藏的角色性格细节", k:"xue"},
+      {t:"灵感来了，立刻接龙写一段", k:"nao"},
+    ]
+  },
+  {
+    q:"凪和别人组队，你最在意？",
+    opts:[
+      {t:"只要镜头多、他帅就够了", k:"tian"},
+      {t:"队友有没有好好照顾他情绪", k:"mu"},
+      {t:"这套配合的战术合理性", k:"xue"},
+      {t:"这俩人之间能脑补出多少故事", k:"nao"},
+    ]
+  },
+  {
+    q:"用一个词形容你对凪的感情？",
+    opts:[
+      {t:"本命，无需理由", k:"tian"},
+      {t:"心疼又想宠", k:"mu"},
+      {t:"欣赏，研究不腻", k:"xue"},
+      {t:"创作的缪斯", k:"nao"},
+    ]
+  },
+];
+
+const RESULTS = {
+  tian:{e:"💙", title:"无脑本命型",
+    desc:"你是最纯粹的那种凪粉——不需要理由，他存在本身就是答案。看见他就开心，他做什么都对，是同担里最稳的情绪输出机。",
+    tag:"凪语录：「赢了。因为我是天才。」—— 你：说得对！"},
+  mu:{e:"🍚", title:"慈母操心型",
+    desc:"在你眼里凪是需要被照顾的小孩，吃没吃饭、睡没睡好比什么都重要。表面追星，实则养崽，母性大爆发。",
+    tag:"你的口头禅：「天才也要好好吃饭啊！」"},
+  xue:{e:"📊", title:"学术老婆型",
+    desc:"你爱得很清醒——能把凪的每一次触球、每一句台词都拆开研究。喜欢是真的，做数据复盘也是真的，理性与上头并存。",
+    tag:"你的快乐：在他的『省力』里看见天才的算计。"},
+  nao:{e:"✍️", title:"脑洞同人厨",
+    desc:"凪是你创作的缪斯。一张图、一句话都能让你开八百字脑洞，平行世界设定写不完。爱他的方式就是不停产粮。",
+    tag:"你的日常：「这个 if 线我必须写出来。」"},
+};
+
+let idx=0, score={tian:0,mu:0,xue:0,nao:0}, finalKey="tian";
+
+const $=id=>document.getElementById(id);
+function start(){ $("intro").classList.add("hidden"); $("quiz").classList.remove("hidden"); idx=0; score={tian:0,mu:0,xue:0,nao:0}; render(); }
+function render(){
+  const Q=QUESTIONS[idx];
+  $("bar").style.width=((idx)/QUESTIONS.length*100)+"%";
+  $("pcount").textContent=`第 ${idx+1} / ${QUESTIONS.length} 题`;
+  $("qtext").textContent=Q.q;
+  const box=$("opts"); box.innerHTML="";
+  Q.opts.forEach(o=>{
+    const b=document.createElement("button");
+    b.className="opt"; b.textContent=o.t;
+    b.onclick=()=>choose(o.k);
+    box.appendChild(b);
+  });
+  $("quiz").classList.remove("fade"); void $("quiz").offsetWidth; $("quiz").classList.add("fade");
+}
+function choose(k){
+  score[k]++; idx++;
+  if(idx<QUESTIONS.length){ render(); } else { finish(); }
+}
+function finish(){
+  $("bar").style.width="100%";
+  finalKey=Object.keys(score).reduce((a,b)=>score[a]>=score[b]?a:b);
+  const r=RESULTS[finalKey];
+  $("quiz").classList.add("hidden");
+  $("result").classList.remove("hidden");
+  $("remoji").textContent=r.e;
+  $("rtitle").textContent="你是「"+r.title+"」";
+  $("rdesc").textContent=r.desc;
+  $("rtag").textContent=r.tag;
+}
+function restart(){ $("result").classList.add("hidden"); $("intro").classList.remove("hidden"); }
+function share(){
+  const r=RESULTS[finalKey];
+  const txt=`我是「${r.title}」凪粉 ${r.e}\n${r.tag}\n— 来测测你是哪种凪粉：`;
+  if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(()=>alert("结果已复制，去粘贴分享吧 💙")); }
+  else { alert(txt); }
+}
+</script>
+</body>
+</html>
